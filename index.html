@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .game-mode {
+      margin-bottom: 20px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+    }
+
+    .cell {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .cell:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      background: #222;
+      color: #fff;
+    }
+
+    button:hover {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tic Tac Toe</h1>
+
+  <div class="game-mode">
+    <label><input type="radio" name="mode" value="pvp" checked> Player vs Player</label>
+    <label><input type="radio" name="mode" value="pvc"> Player vs Computer</label>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="message" id="message"></div>
+  <button id="resetBtn">Restart Game</button>
+
+  <script>
+    const board = document.getElementById("board");
+    const message = document.getElementById("message");
+    const resetBtn = document.getElementById("resetBtn");
+    const modeRadios = document.getElementsByName("mode");
+
+    let cells;
+    let currentPlayer = "X";
+    let gameActive = true;
+    let gameMode = "pvp"; // default mode
+
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+      [0, 4, 8], [2, 4, 6]             // diagonals
+    ];
+
+    // Initialize board
+    function createBoard() {
+      board.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleCellClick, { once: true });
+        board.appendChild(cell);
+      }
+      cells = document.querySelectorAll(".cell");
+      currentPlayer = "X";
+      gameActive = true;
+      message.textContent = "Player X's turn";
+    }
+
+    // Handle cell click
+    function handleCellClick(e) {
+      const cell = e.target;
+      const index = cell.dataset.index;
+
+      if (!gameActive) return;
+
+      cell.textContent = currentPlayer;
+
+      if (checkWin(currentPlayer)) {
+        message.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        gameActive = false;
+        return;
+      }
+
+      if (isDraw()) {
+        message.textContent = "It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      // Switch player
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      message.textContent = `Player ${currentPlayer}'s turn`;
+
+      // If playing vs computer
+      if (gameMode === "pvc" && currentPlayer === "O" && gameActive) {
+        setTimeout(computerMove, 500); // Delay for effect
+      }
+    }
+
+    // Computer makes a move
+    function computerMove() {
+      const availableCells = [...cells].filter(cell => cell.textContent === "");
+      if (availableCells.length === 0) return;
+
+      const randomCell = availableCells[Math.floor(Math.random() * availableCells.length)];
+      randomCell.click();
+    }
+
+    // Check win
+    function checkWin(player) {
+      return winningCombinations.some(combination =>
+        combination.every(index => cells[index].textContent === player)
+      );
+    }
+
+    // Check draw
+    function isDraw() {
+      return [...cells].every(cell => cell.textContent !== "");
+    }
+
+    // Restart Game
+    resetBtn.addEventListener("click", createBoard);
+
+    // Change mode
+    modeRadios.forEach(radio => {
+      radio.addEventListener("change", e => {
+        gameMode = e.target.value;
+        createBoard();
+      });
+    });
+
+    // Start the game
+    createBoard();
+  </script>
+</body>
+</html>
